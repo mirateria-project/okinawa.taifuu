@@ -328,11 +328,18 @@ header{flex-wrap:wrap;row-gap:6px}#ttl{white-space:nowrap}header .top-actions{fl
 #wx{position:absolute;right:6px;bottom:30px;z-index:3;background:#ffffffeb;color:#12263a;border:2px solid #12263a;border-radius:12px;padding:3px 6px 4px;box-shadow:0 2px 8px #0004;pointer-events:none;line-height:1.15;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 #wx[hidden]{display:none!important}
 #wx .wxh{font-size:10.5px;font-weight:800;color:#4a5b6c;text-align:center;white-space:nowrap;margin-bottom:1px}
-#wx .wxr{display:flex;gap:3px}
+#wx .wxr{display:flex;gap:6px}
 #wx .wxc{display:flex;flex-direction:column;align-items:center;min-width:40px}
 #wx .wxd{font-size:11px;font-weight:900;white-space:nowrap}
 #wx .wxi{font-size:20px;line-height:1.1}
 #wx .wxp{font-size:12px;font-weight:900;color:#1e6bd6}
+/* v4.15.0: low temperature and north wind under each day */
+#wx .wxt{font-size:10.5px;font-weight:900;color:#0b4f8a;white-space:nowrap}#wx .wxw{font-size:10px;font-weight:900;color:#5a2bb0;white-space:nowrap}#wx .wxw.st{color:#c2185b}
+/* v4.15.0: cold air (上空1500m). Frames fade into each other like a flip-book */
+#gCold{pointer-events:none}#gCold .caF{opacity:0;transition:opacity .45s}#gCold .caF.on{opacity:1}
+#gCold .cae{fill:none;stroke:#0a1f44;stroke-width:calc(3.2px*var(--inv,1));opacity:.55}#gCold .cal{fill:none;stroke:#dff4ff;stroke-width:calc(1.3px*var(--inv,1))}
+#gCold .cat{font:900 calc(20px*var(--inv,1)) "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;fill:#fff;stroke:#0a1f44;stroke-width:calc(4px*var(--inv,1));paint-order:stroke;stroke-linejoin:round}
+#gCold .catt{font-size:calc(14px*var(--inv,1))}
 </style>
 <script>(function(){try{var h=document.head;document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(function(l){if(l.parentNode!==h)h.appendChild(l)});0}catch(e){}})();</script><style>
 .map{background:#1e5b94}#svg .sea{fill:#1e5b94}#cld{pointer-events:none;opacity:.85}#svg.mtr #wavRA,#svg.mtr #wavRB,#svg.mtr #wavRC{display:none}#svg.notiles #bathy{display:none}#cld .spin{transform-box:fill-box;transform-origin:center}#cld.anim .spin{animation:cspin 15s linear infinite}@keyframes cspin{to{transform:rotate(-360deg)}}@media (prefers-reduced-motion:reduce){#cld.anim .spin{animation:none}}#svg.mtr #cld,#svg.mtr #dln .dlp{display:none}
@@ -716,7 +723,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <rect class="sea" x="0" y="0" width="65536" height="65536"/>
   <g id="geo"></g>
   <polygon id="oisl" class="ld"/>
-  <defs><filter id="seaF" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -60 0 60 0 -0.15" result="w"/><feComposite in="SourceGraphic" in2="w" operator="out"/></filter></defs><g id="tiles0"></g><g id="tiles"></g><g id="ttiles"></g><defs><radialGradient id="sst1"><stop offset="0" stop-color="#ffd166" stop-opacity=".62"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient><radialGradient id="sst2"><stop offset="0" stop-color="#ff8c42" stop-opacity=".66"/><stop offset="1" stop-color="#ff8c42" stop-opacity="0"/></radialGradient><radialGradient id="sst3"><stop offset="0" stop-color="#ff3d3d" stop-opacity=".66"/><stop offset="1" stop-color="#ff3d3d" stop-opacity="0"/></radialGradient></defs><g id="lyr"><g id="gSst"></g><g id="gHigh"></g><g id="gJet"></g></g><g id="fuji"></g><g id="saku"></g>
+  <defs><filter id="seaF" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -60 0 60 0 -0.15" result="w"/><feComposite in="SourceGraphic" in2="w" operator="out"/></filter></defs><g id="tiles0"></g><g id="tiles"></g><g id="ttiles"></g><defs><radialGradient id="sst1"><stop offset="0" stop-color="#ffd166" stop-opacity=".62"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient><radialGradient id="sst2"><stop offset="0" stop-color="#ff8c42" stop-opacity=".66"/><stop offset="1" stop-color="#ff8c42" stop-opacity="0"/></radialGradient><radialGradient id="sst3"><stop offset="0" stop-color="#ff3d3d" stop-opacity=".66"/><stop offset="1" stop-color="#ff3d3d" stop-opacity="0"/></radialGradient></defs><g id="lyr"><g id="gCold"></g><g id="gSst"></g><g id="gHigh"></g><g id="gJet"></g></g><g id="fuji"></g><g id="saku"></g>
   <circle id="ring" fill="none"/><text id="ringT" class="gt"></text>
   <g id="tyw"></g>
   <defs><radialGradient id="eyeG"><stop offset="0" stop-color="#0b2340" stop-opacity=".95"/><stop offset=".7" stop-color="#22456b" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient><radialGradient id="eyeW"><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g id="cld"></g><g id="wld"></g>
@@ -803,7 +810,7 @@ const T={ja:{
 <li>バス協会の発表をそのまま表示</li>
 <li>5分ごとに自動更新。「いま確認」でもすぐ確認</li>
 <li>運休になったら、音と画面でお知らせ（オン・オフを選べる）</li>
-<li>台風の地図は、2本指やダブルタップで拡大・縮小</li> <li>進路シミュレーション：偏西風（矢印と紫の帯）と太平洋高気圧を表示して、自分で予想の線を引ける。あとで本物の進路と答え合わせ</li>
+<li>台風の地図は、2本指やダブルタップで拡大・縮小</li><li>台風がない時は、上空の寒気（冷たい空気）が南へ来る様子を地図に色で表示（12時間ごとの予想をパラパラ表示）</li><li>右下の天気に、最低気温と北風の強さも表示</li> <li>進路シミュレーション：偏西風（矢印と紫の帯）と太平洋高気圧を表示して、自分で予想の線を引ける。あとで本物の進路と答え合わせ</li>
 <li>通信がなくても開ける（最後に取得した内容を表示）</li>
 <li>ホーム画面に追加して、アプリのように使える</li>
 <li>日本語・英語（自動で切り替え。右上のボタンでも切り替え）</li>
@@ -842,7 +849,7 @@ en:{
 <li>Shows the bus association's announcement as it is</li>
 <li>Updates every 5 minutes, or tap "Update"</li>
 <li>Sound and screen alerts when service stops (each can be turned on or off)</li>
-<li>Pinch or double-tap the typhoon map to zoom</li> <li>Course simulation: show the westerlies (flowing lines) and the Pacific High, draw your own forecast lines, then check them against the real track</li>
+<li>Pinch or double-tap the typhoon map to zoom</li><li>With no typhoon, the map shows cold air coming south (forecast every 12 hours, shown like a flip-book)</li><li>The weather box also shows the low temperature and north wind</li> <li>Course simulation: show the westerlies (flowing lines) and the Pacific High, draw your own forecast lines, then check them against the real track</li>
 <li>Opens without a connection (shows the last information received)</li>
 <li>Add it to your Home Screen and use it like an app</li>
 <li>Japanese and English (automatic, or use the button at top right)</li>
@@ -860,7 +867,7 @@ en:{
 document.documentElement.lang=L;
 const $=id=>document.getElementById(id);
 const COL=['#ff3b5c','#ff9500','#ffd60a','#2bd96b','#2f80ff'];
-const VER='4.14.2',VDATE='2026-11-12';
+const VER='4.15.0',VDATE='2026-11-22';
 Object.assign(T,L=='ja'?{
  ver:'バージョン '+VER+'（'+VDATE.replace(/-/g,'/')+'）',
  eHead:'🌀 暴風域',eIn:'入っています',eInFor:h=>'入ってから約'+h+'時間',eInF:'入っているおそれ',eSoon:(d,h)=>d?'あと'+d+'日'+h+'時間':h?'あと約'+h+'時間':'まもなく',
@@ -1070,10 +1077,12 @@ if(S.me&&S.useLoc==null)S.useLoc=1;if(!S.pref)S.pref='oki';if(!S.inSince||typeof
 
 try{Object.assign(S,JSON.parse(localStorage.getItem('okt')||'{}'))}catch(e){}
 function save(){try{localStorage.setItem('okt',JSON.stringify(S))}catch(e){}}
+/* v4.15.0: winter (Nov-Mar) title says 台風・寒気 */
+function coldSeason(){const m=new Date(Date.now()+9*3600000).getUTCMonth()+1;return m>=11||m<=3}
 function chkTxt(){const d=S.chkAt?new Date(S.chkAt):null;if(!d||isNaN(d))return S.chk||now();const t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),n=new Date();return (d.getMonth()+1)+'/'+d.getDate()+' '+t}
 function now(){const d=new Date();return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
 function draw(){
- $('ttl').textContent=T.ttl;$('hbtn').textContent=T.home;$('fbtn').textContent=T.feat;$('spk').textContent=(window.speechSynthesis&&speechSynthesis.speaking)?T.spkStop:T.spk;
+ $('ttl').textContent=coldSeason()?(L=='ja'?'沖縄 台風・寒気':'Okinawa Typhoon & Cold Air'):T.ttl;$('hbtn').textContent=T.home;$('fbtn').textContent=T.feat;$('spk').textContent=(window.speechSynthesis&&speechSynthesis.speaking)?T.spkStop:T.spk;
  $('tab0').innerHTML=T.tab0;$('tab1').textContent=T.tab1;$('re').textContent=T.re;$('re2').textContent=T.re;
  $('nbus').textContent=T.bus;$('nyui').textContent=T.yui;$('demoL').textContent=T.demoL;
  $('blink').textContent=T.blink;$('srcNote').textContent=T.srcNote;$('caut').textContent=T.caut;$('lkBus').textContent=T.lBus;$('lkYui').textContent=T.lYui;$('cbL').textContent=T.cLk;$('cyL').textContent=T.cLk;$('src').textContent=T.src;$('net').textContent=T.net;
@@ -1981,19 +1990,27 @@ async function wxLoad(force){const off=wxOffice(),box=$('wx');if(!box)return;if(
  if(!force&&c&&c.off===off&&Date.now()-c.at<30*60000)return;if(WXB)return;WXB=1;
  try{const r=await fetch('https://www.jma.go.jp/bosai/forecast/data/forecast/'+off+'.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
   const d0=j[0],t0=d0.timeSeries[0],a0=t0.areas[0],t1=d0.timeSeries[1],w=j[1]&&j[1].timeSeries&&j[1].timeSeries[0],wa=w&&w.areas&&w.areas[0];
-  const day=s=>String(s).slice(0,10),code={},pop={},wpop={};
+  const day=s=>String(s).slice(0,10),code={},pop={},wpop={},tmin={},wind={};
   t0.timeDefines.forEach((t,i)=>{if(a0.weatherCodes&&a0.weatherCodes[i])code[day(t)]=a0.weatherCodes[i]});
   if(t1&&t1.areas&&t1.areas[0])t1.timeDefines.forEach((t,i)=>{const v=parseInt(t1.areas[0].pops[i]);if(isFinite(v))pop[day(t)]=Math.max(pop[day(t)]??0,v)});
   if(wa)w.timeDefines.forEach((t,i)=>{const k=day(t);if(!code[k]&&wa.weatherCodes&&wa.weatherCodes[i])code[k]=wa.weatherCodes[i];const v=parseInt(wa.pops&&wa.pops[i]);if(isFinite(v))wpop[k]=v});
-  const base=new Date(Date.now()+9*3600000),days=[];for(let k=0;k<3;k++){const dd=new Date(base.getTime()+k*86400000).toISOString().slice(0,10);days.push({d:dd,c:code[dd]||null,p:pop[dd]??wpop[dd]??null})}
+  /* v4.15.0: north wind (JMA wind text, e.g. 北の風 やや強く) and the morning low */
+  if(a0.winds)t0.timeDefines.forEach((t,i)=>{const x=String(a0.winds[i]||'').replace(/\s+/g,'');if(/北/.test(x))wind[day(t)]=/強く/.test(x)?2:1;else if(x)wind[day(t)]=0});
+  try{const tsT=d0.timeSeries.find(q=>q.areas&&q.areas[0]&&q.areas[0].temps);if(tsT){const a00={},a09={};tsT.timeDefines.forEach((t,i)=>{const v=parseInt(tsT.areas[0].temps[i]);if(!isFinite(v))return;if(/T00:00/.test(t))a00[day(t)]=v;else if(/T09:00/.test(t))a09[day(t)]=v});
+    /* JMA repeats today's high in the 00:00 slot after the morning; only a value lower than the high is a real low */
+    for(const k in a00)if(a09[k]==null||a00[k]<a09[k])tmin[k]=a00[k]}
+   const wt=j[1]&&j[1].timeSeries&&j[1].timeSeries.find(q=>q.areas&&q.areas[0]&&q.areas[0].tempsMin);if(wt)wt.timeDefines.forEach((t,i)=>{const k=day(t),v=parseInt(wt.areas[0].tempsMin[i]);if(tmin[k]==null&&isFinite(v))tmin[k]=v})}catch(_){}
+  const base=new Date(Date.now()+9*3600000),days=[];for(let k=0;k<3;k++){const dd=new Date(base.getTime()+k*86400000).toISOString().slice(0,10);days.push({d:dd,c:code[dd]||null,p:pop[dd]??wpop[dd]??null,t:tmin[dd]??null,w:wind[dd]??null})}
   c={off,at:Date.now(),area:(a0.area&&a0.area.name)||'',days};try{localStorage.setItem('oktWx',JSON.stringify(c))}catch(e){}wxDraw(c)}
  catch(e){}WXB=0}
 function wxDraw(c){const box=$('wx'),ja=L=='ja';if(!box||!c||!c.days)return;const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
  const ds=c.days.filter(x=>x.d>=today).slice(0,3);if(!ds.length||!ds.some(x=>x.c)){box.hidden=true;return}
  const nm=ja?['今日','明日','あさって']:['Today','Tomorrow','Next day'];
+ const anyT=ds.some(x=>x.t!=null),anyW=ds.some(x=>x.w>0);
  const who=S.me?(ja?'現在地':'Your area'):(PREF().k=='oki'?(ja?'沖縄本島':'Okinawa Island'):(ja?PREF().ja:PREF().en));
  box.innerHTML='<div class="wxh">'+who+(ja?'の天気':' weather')+'</div><div class="wxr">'+ds.map(x=>{const k=Math.round((Date.parse(x.d)-Date.parse(today))/86400000);
-  return '<div class="wxc"><span class="wxd">'+(nm[k]||x.d.slice(5).replace('-','/'))+'</span><span class="wxi">'+(x.c?WXE(x.c):'－')+'</span><span class="wxp">'+(x.p!=null?x.p+'%':'－')+'</span></div>'}).join('')+'</div>';
+  return '<div class="wxc"><span class="wxd">'+(nm[k]||x.d.slice(5).replace('-','/'))+'</span><span class="wxi">'+(x.c?WXE(x.c):'－')+'</span><span class="wxp">'+(x.p!=null?x.p+'%':'－')+'</span>'+
+   (anyT?'<span class="wxt">'+(x.t!=null?(ja?'最低':'Low ')+x.t+(ja?'℃':'°'):'－')+'</span>':'')+(anyW?'<span class="wxw'+(x.w==2?' st':'')+'">'+(x.w==2?(ja?'北風強い':'Strong N'):x.w==1?(ja?'北風':'N wind'):'　')+'</span>':'')+'</div>'}).join('')+'</div>';
  box.setAttribute('aria-label',who+(ja?'の天気':' weather'));box.hidden=false;placeWxSoon()}
 /* v4.14.0: keep the weather box at the bottom right: just above the map credit, and to the left of Shi-chan (or above her) so nothing overlaps */
 function placeWx(){const b=$('wx');if(!b||b.hidden)return;const m=mp.getBoundingClientRect();if(!m.width)return;
@@ -2220,6 +2237,51 @@ async function sstLoad(){if(SSTD.busy)return;const c=SSTD.d||lsGet('oktSst');if(
    const h=new Date().getUTCHours();v=j&&j.map(p=>p.hourly&&p.hourly.sea_surface_temperature?p.hourly.sea_surface_temperature[h]:null)}
   if(!v||v.length!=la.length||v.every(x=>x==null))throw 0;SSTD.d={at:Date.now(),v:v.map(x=>x==null?null:Math.round(x*10)/10)};lsSet('oktSst',SSTD.d)}
  catch(e){if(c)SSTD.d=c;else if(PREVIEW)SSTD.d=sstFake()}SSTD.busy=0}
+/* ---------- v4.15.0: cold air (寒気). Temperature about 1500 m up (850 hPa) from Open-Meteo (free, no key, nothing about you is sent).
+   Shown by itself when there is no typhoon. 4 frames (now, +12h, +24h, +36h) are switched slowly like a flip-book (no heavy animation) ---------- */
+const CA={d:null,busy:0,f:0,tmr:0};
+const CALA=[],CALO=[];for(let a=20;a<=50;a+=2.5)CALA.push(a);for(let o=110;o<=150;o+=2.5)CALO.push(o);
+const CALV=[[6,'#9fe6ff',.30],[0,'#49b4ff',.30],[-6,'#2f63ff',.32],[-12,'#7b3df0',.36]];
+const caSlot=()=>Math.floor(Date.now()/10800000)*10800000;
+function coldOn(){if(S.view=='world')return false;try{return !tyAll().some(t=>!isExtra(t))}catch(e){return false}}
+async function caLoad(){if(CA.busy)return;const c=CA.d||lsGet('oktCold');if(c&&c.at>=caSlot()){CA.d=c;return}CA.busy=1;
+ try{const la=[],lo=[];CALA.forEach(a=>CALO.forEach(o=>{la.push(a);lo.push(o)}));
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la.join(',')+'&longitude='+lo.join(',')+'&hourly=temperature_850hPa&forecast_days=3&timezone=GMT');
+  if(!r.ok)throw 0;let j=await r.json();if(!Array.isArray(j))j=[j];if(j.length!=la.length)throw 0;
+  const tt=j[0].hourly.time.map(x=>Date.parse(x+'Z')),h0=Math.floor(Date.now()/3600000)*3600000,fr=[0,12,24,36].map(h=>tt.indexOf(h0+h*3600000)).filter(i=>i>=0);
+  if(fr.length<2)throw 0;
+  CA.d={at:Date.now(),t:fr.map(i=>tt[i]),v:j.map(p=>fr.map(i=>{const x=p.hourly&&p.hourly.temperature_850hPa&&p.hourly.temperature_850hPa[i];return x==null?null:Math.round(x*10)/10}))};lsSet('oktCold',CA.d)}
+ catch(e){if(c)CA.d=c;else if(PREVIEW)CA.d=caFake()}CA.busy=0}
+/* preview only: a made-up cold tongue that comes south, so the look can be checked */
+function caFake(){const h0=Math.floor(Date.now()/3600000)*3600000,t=[0,12,24,36].map(h=>h0+h*3600000),v=[];
+ CALA.forEach(a=>CALO.forEach(o=>{v.push(t.map((_,k)=>Math.round((22-(a-20)*1.05+Math.abs(o-124)*.12-(4+k*3)*Math.exp(-(((o-125)/8)**2)))*10)/10))}));return {at:Date.now(),t,v,fake:1}}
+/* filled area where the value is at or below th (same way as the westerlies band) */
+function lowBand(LA,LO,val,th){let bp='';const nA=LA.length,nO=LO.length;
+ for(let i=0;i<nA-1;i++)for(let j=0;j<nO-1;j++){const v=[val(i,j),val(i,j+1),val(i+1,j+1),val(i+1,j)];if(v.some(x=>x==null)||v.every(x=>x>th))continue;
+  const c=[GP(LO[j],LA[i]),GP(LO[j+1],LA[i]),GP(LO[j+1],LA[i+1]),GP(LO[j],LA[i+1])],pl=[];
+  for(let e=0;e<4;e++){const a=v[e],b=v[(e+1)%4];if(a<=th)pl.push(c[e]);if((a<=th)!=(b<=th)){const f=(th-a)/(b-a),p=c[e],q=c[(e+1)%4];pl.push([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f])}}
+  if(pl.length>2)bp+='M'+pl.map(f4).join('L')+'Z'}return bp}
+function caLabel(k){const d=CA.d,ja=L=='ja';if(!d||!d.t[k])return '';const t=d.t[k],h=Math.round((t-Date.now())/3600000);
+ if(Math.abs(h)<=2)return ja?'いま':'now';const x=new Date(t);return (x.getMonth()+1)+'/'+x.getDate()+' '+x.getHours()+(ja?'時':':00')+(h>0?(ja?'（'+h+'時間後）':' (+'+h+'h)'):'')}
+function drawCold(notes){const g=$('gCold');if(!g)return;while(g.firstChild)g.removeChild(g.firstChild);clearInterval(CA.tmr);CA.tmr=0;
+ if(!coldOn())return;const ja=L=='ja',d=CA.d;
+ if(!d||!d.t){notes.push('❄️ '+(ja?'寒気：取得中、または取得できません':'Cold air: loading or not available'));return}
+ const nO=CALO.length,nF=d.t.length;let any=0;
+ for(let k=0;k<nF;k++){const fg=sv2('g',{class:'caF'+(k==CA.f%nF?' on':'')}),val=(i,j)=>{const w=d.v[i*nO+j];return w?w[k]:null};let tip=null,tipLv=null;
+  CALV.forEach(lv=>{const bp=lowBand(CALA,CALO,val,lv[0]);if(!bp)return;any=1;
+   const gg=sv2('g',{style:'opacity:'+lv[2]});gg.appendChild(sv2('path',{d:bp,fill:lv[1],stroke:lv[1],'stroke-width':'0.6','stroke-linejoin':'round'}));fg.appendChild(gg);
+   const segs=contour(CALA,CALO,val,lv[0]);if(segs.length){const p=segPath(segs);fg.appendChild(sv2('path',{class:'cae',d:p}));fg.appendChild(sv2('path',{class:'cal',d:p}));
+    /* southern tip of the 0 ℃ line (or the 6 ℃ line) = how far south the cold air has come */
+    if(lv[0]==6||lv[0]==0){let b=null;segs.forEach(q=>{[[q[0],q[1]],[q[2],q[3]]].forEach(pt=>{if(pt[0]<WX(115)||pt[0]>WX(148))return;if(!b||pt[1]>b[1])b=pt})});if(b&&(lv[0]==0||!tip)){tip=b;tipLv=lv[0]}}}});
+  if(tip){const ok=GP(127.7,26.3),up=Math.hypot(tip[0]-ok[0],tip[1]-ok[1])<px(70),ty=up?tip[1]-px(34):tip[1]+px(20);/* never sit on top of the Okinawa name */
+   const tx=sv2('text',{class:'cat',x:tip[0],y:ty,'text-anchor':'middle'});tx.appendChild(sv2('tspan',{},ja?'❄️ 寒気':'❄️ Cold air'));
+   tx.appendChild(sv2('tspan',{class:'catt',x:tip[0],dy:'1.25em'},caLabel(k)));fg.appendChild(tx)}
+  g.appendChild(fg)}
+ if(!any)return;
+ notes.push('❄️ '+(ja?'上空の寒気：色が濃いほど冷たい（紺＝雪の目安）':'Cold air aloft: darker = colder (navy = snow likely)')+' <b id="caT">'+caLabel(CA.f%nF)+'</b>'+(d.fake?(ja?'（見本）':' (sample)'):''));
+ /* flip-book: change the frame every 1.3 s, and stay a little longer on the last one */
+ let hold=0;CA.tmr=setInterval(()=>{if(document.hidden)return;if(CA.f%nF==nF-1&&hold<1){hold++;return}hold=0;const fs=g.querySelectorAll('.caF');if(!fs.length){clearInterval(CA.tmr);return}
+  CA.f=(CA.f+1)%nF;fs.forEach((e,i)=>e.classList.toggle('on',i==CA.f));const tl=$('caT');if(tl)tl.textContent=caLabel(CA.f)},1300)}
 /* preview only: made-up fields so the look can be checked (the published site uses the real data) */
 function upFake(){const n=UPLA.length*UPLO.length,t=[];for(let i=0;i<29;i++)t.push(Math.floor(Date.now()/21600000)*21600000+(i-2)*21600000);
  const z=[],ws=[],wd=[];UPLA.forEach(a=>UPLO.forEach(o=>{const zz=[],w=[],d=[];t.forEach((tm,k)=>{const sh=k*.4;zz.push(Math.round(5950-Math.hypot((a-27)/9,(o-152+sh)/22)*90-Math.max(0,a-35)*12));w.push(Math.round(Math.max(0,62-Math.abs(a-37-Math.sin((o+k*3)/14)*3)*7)));d.push(255+Math.round(Math.sin(o/16)*15))});z.push(zz);ws.push(w);wd.push(d)}));return {at:Date.now(),t,z,ws,wd,fake:1}}
@@ -2236,7 +2298,7 @@ function contour(LA,LO,val,lev){const out=[],nA=LA.length,nO=LO.length,P=(i,k)=>
 const segPath=a=>a.map(q=>'M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'L'+q[2].toFixed(1)+' '+q[3].toFixed(1)).join('');
 function drawLayers(){const ja=L=='ja',gs=$('gSst'),gh=$('gHigh'),gj=$('gJet');[gs,gh,gj].forEach(e=>{while(e.firstChild)e.removeChild(e.firstChild)});
  ['lyH','lyJ','lyT'].forEach(id=>$(id).classList.toggle('sel',!!S[id]));try{$('simJ').checked=!!S.lyJ;$('simHi').checked=!!S.lyH;}catch(_){}
- const notes=[],tm=layerTime(),when=d=>{const x=new Date(d);return (x.getMonth()+1)+'/'+x.getDate()+' '+x.getHours()+(ja?'時':':00')};
+ const notes=[];try{drawCold(notes)}catch(e){}const tm=layerTime(),when=d=>{const x=new Date(d);return (x.getMonth()+1)+'/'+x.getDate()+' '+x.getHours()+(ja?'時':':00')};
  if(S.lyT){const d=SSTD.d;if(d&&d.v){const nO=STLO.length,dx=Math.abs(GP(STLO[1],10)[0]-GP(STLO[0],10)[0]);
    d.v.forEach((v,i)=>{if(v==null||v<26)return;const a=STLA[Math.floor(i/nO)],o=STLO[i%nO],q=GP(o,a);gs.appendChild(sv2('circle',{cx:q[0],cy:q[1],r:dx*1.15,fill:v>=29.5?'url(#sst3)':v>=28?'url(#sst2)':'url(#sst1)'}))});
    const p=segPath(contour(STLA,STLO,(i,k)=>d.v[i*nO+k],26));if(p){gs.appendChild(sv2('path',{class:'sstl',d:p}))}
@@ -2278,6 +2340,8 @@ async function lyToggle(id){S[id]=S[id]?0:1;save();drawLayers();if(S[id]){if(id=
 ['lyH','lyJ','lyT'].forEach(id=>$(id).onclick=e=>{e.stopPropagation();lyToggle(id)});
 setInterval(()=>{if(S.lyT)sstLoad().then(drawLayers);if(S.lyH||S.lyJ)upLoad().then(drawLayers)},1800000);
 if(S.lyT)sstLoad().then(drawLayers);if(S.lyH||S.lyJ)upLoad().then(drawLayers);
+/* v4.15.0: cold air is loaded by itself (every 3 hours) and drawn when there is no typhoon */
+caLoad().then(()=>{try{drawLayers()}catch(e){}});setInterval(()=>caLoad().then(()=>{try{drawLayers()}catch(e){}}),1800000);
 
 /* ---------- v4.0: storms around the world (🌍). Typhoons, hurricanes and cyclones: GDACS (UN / EU). Tornado warnings: US National Weather Service.
    Only reads public data; nothing about you is sent ---------- */
@@ -2618,8 +2682,8 @@ $('mapAd').addEventListener('click',e=>{if(e.target.id=='mapAd')adClose()});
 {const _sh=show;show=function(i){_sh(i);if(i==1)setTimeout(()=>{adMaybe()},900)}}
 setTimeout(()=>{if(S.tab==1)adMaybe()},1600);
 /* v3.12.1: "new features" notice, shown once after an update (not on first install) */
-(function(){const NEWS={ja:['地図の右下に、今日・明日・あさっての天気をいつも出すようにしました（台風がない時も）','世界地図の海に出ていた白いモヤモヤ（地図の英語の文字の残り）を消しました','進路予想の線が出ない台風（弱まっている時など）は、地図と文字で「進路予想の発表なし」と出るようにしました','もうすぐ温帯低気圧に変わる台風は、その後の予想を灰色の点線で出します','🌍世界の表示に、ハワイやアメリカ周辺の🥚ハリケーンのたまご（発生するかもしれない所）も出るようにしました'],
-en:['Today / tomorrow / next-day weather now always shows at the bottom right of the map (even with no typhoon)','Removed the white smudges (leftover English map text) on the sea in the world view','When a typhoon has no track forecast (e.g. it is weakening), the map and text now say so','If a typhoon will soon turn extratropical, the forecast after that is shown as a gray dotted line','🌍 now also shows 🥚 hurricane eggs (areas that may develop) near Hawaii and the Americas']};
+(function(){const NEWS={ja:['❄️ 台風がない時は、上空の寒気が地図に色で出るようにしました。色が濃いほど冷たい空気です（いま→12時間後→24時間後→36時間後を順番に表示）','右下の天気に「最低気温」と「北風」を足しました','冬（11月〜3月）は、アプリの見出しが「沖縄 台風・寒気」になります','地図の右下に、今日・明日・あさっての天気をいつも出すようにしました（台風がない時も）','世界地図の海に出ていた白いモヤモヤ（地図の英語の文字の残り）を消しました','進路予想の線が出ない台風（弱まっている時など）は、地図と文字で「進路予想の発表なし」と出るようにしました','もうすぐ温帯低気圧に変わる台風は、その後の予想を灰色の点線で出します','🌍世界の表示に、ハワイやアメリカ周辺の🥚ハリケーンのたまご（発生するかもしれない所）も出るようにしました'],
+en:['❄️ With no typhoon, the map now shows cold air in colour (darker = colder), flipping through now, +12h, +24h and +36h','The weather box now shows the low temperature and north wind','From November to March the title reads "Okinawa Typhoon & Cold Air"','Today / tomorrow / next-day weather now always shows at the bottom right of the map (even with no typhoon)','Removed the white smudges (leftover English map text) on the sea in the world view','When a typhoon has no track forecast (e.g. it is weakening), the map and text now say so','If a typhoon will soon turn extratropical, the forecast after that is shown as a gray dotted line','🌍 now also shows 🥚 hurricane eggs (areas that may develop) near Hawaii and the Americas']};
  const seen=S.seenVer;if(FIRST){S.seenVer=VER;save();return}if(seen===VER||String(seen||'').split('.').slice(0,2).join('.')===VER.split('.').slice(0,2).join('.')){if(seen!==VER){S.seenVer=VER;save()}return}
  const done=()=>{S.seenVer=VER;save()};
  const ja=L=='ja',li=(ja?NEWS.ja:NEWS.en).map(x=>'<li style="margin:6px 0">'+x+'</li>').join('');
