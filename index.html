@@ -758,6 +758,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  <label class="opt fol"><input type="checkbox" id="fol"><span id="folL"></span></label>
  <div class="locw"><span id="etaWhere"></span> <span id="locMsg" class="locmsg"></span> <button class="ghost" id="locClr" hidden></button></div>
  <div class="mapkey" id="mapkey"></div>
+<style>
+.earth{margin:14px 0 6px;padding:12px 10px 10px;border-radius:18px;background:linear-gradient(180deg,#07142e,#0e2a55);color:#eaf4ff}
+.earth .eh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 4px 6px}.earth .eh b{font-size:20px;font-weight:900}.earth .eh span{font-size:13px;font-weight:700;color:#9fc3ea}
+.earth .ew{display:flex;justify-content:center}.earth canvas{display:block;touch-action:pan-y;cursor:grab;max-width:100%}
+.earth .enote{font-size:12px;line-height:1.5;color:#a9c4e2;margin:6px 4px 8px}
+.elist{display:grid;gap:5px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"n i t" "l l l" "b b d";align-items:center;gap:2px 8px;width:100%;text-align:left;border:0;border-radius:12px;padding:7px 10px;background:rgba(255,255,255,.08);color:#eaf4ff;font:inherit;cursor:pointer;transition:transform .08s,background .15s}
+.erow:active{transform:scale(.97);background:rgba(255,255,255,.2)}.erow.sel{background:rgba(120,190,255,.25)}.erow.eb{box-shadow:inset 0 0 0 2px #ffcf33}
+.erow .en{grid-area:n;font-size:16px;font-weight:900}.erow .ei{grid-area:i;font-size:18px}.erow .et{grid-area:t;font-size:20px;font-weight:900;-webkit-text-stroke:.6px #fff;paint-order:stroke;min-width:4.2em;text-align:right}
+.erow .el{grid-area:l;font-size:12px;font-weight:700;color:#9fc3ea}
+.erow .ebar{grid-area:b;position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.12)}.erow .ebar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#ffcf33}
+.erow .ebar i{position:absolute;top:0;bottom:0;border-radius:4px}.erow .ed{grid-area:d;font-size:12px;font-weight:800;white-space:nowrap}
+</style>
+<div class="earth" id="earth"><div class="eh"><b id="eTt"></b><span id="eSub"></span></div><div class="ew"><canvas id="eCv" aria-label="globe"></canvas></div><div class="enote" id="eNote"></div><div class="elist" id="eList"></div></div>
  <div class="note" id="src"></div>
  <div class="note" id="gebcoN"></div>
 </section>
@@ -810,7 +824,7 @@ const T={ja:{
 <li>バス協会の発表をそのまま表示</li>
 <li>5分ごとに自動更新。「いま確認」でもすぐ確認</li>
 <li>運休になったら、音と画面でお知らせ（オン・オフを選べる）</li>
-<li>台風の地図は、2本指やダブルタップで拡大・縮小</li><li>台風がない時は、上空の寒気（冷たい空気）が南へ来る様子を地図に色で表示（12時間ごとの予想をパラパラ表示）</li><li>右下の天気に、最低気温と北風の強さも表示</li> <li>進路シミュレーション：偏西風（矢印と紫の帯）と太平洋高気圧を表示して、自分で予想の線を引ける。あとで本物の進路と答え合わせ</li>
+<li>台風の地図は、2本指やダブルタップで拡大・縮小</li><li>🌏 地図の下の地球儀で、世界の昼と夜・都市の気温と自分の地域との気温差が分かる</li><li>台風がない時は、上空の寒気（冷たい空気）が南へ来る様子を地図に色で表示（12時間ごとの予想をパラパラ表示）</li><li>右下の天気に、最低気温と北風の強さも表示</li> <li>進路シミュレーション：偏西風（矢印と紫の帯）と太平洋高気圧を表示して、自分で予想の線を引ける。あとで本物の進路と答え合わせ</li>
 <li>通信がなくても開ける（最後に取得した内容を表示）</li>
 <li>ホーム画面に追加して、アプリのように使える</li>
 <li>日本語・英語（自動で切り替え。右上のボタンでも切り替え）</li>
@@ -849,7 +863,7 @@ en:{
 <li>Shows the bus association's announcement as it is</li>
 <li>Updates every 5 minutes, or tap "Update"</li>
 <li>Sound and screen alerts when service stops (each can be turned on or off)</li>
-<li>Pinch or double-tap the typhoon map to zoom</li><li>With no typhoon, the map shows cold air coming south (forecast every 12 hours, shown like a flip-book)</li><li>The weather box also shows the low temperature and north wind</li> <li>Course simulation: show the westerlies (flowing lines) and the Pacific High, draw your own forecast lines, then check them against the real track</li>
+<li>Pinch or double-tap the typhoon map to zoom</li><li>🌏 The globe under the map shows day and night and city temperatures compared with your area</li><li>With no typhoon, the map shows cold air coming south (forecast every 12 hours, shown like a flip-book)</li><li>The weather box also shows the low temperature and north wind</li> <li>Course simulation: show the westerlies (flowing lines) and the Pacific High, draw your own forecast lines, then check them against the real track</li>
 <li>Opens without a connection (shows the last information received)</li>
 <li>Add it to your Home Screen and use it like an app</li>
 <li>Japanese and English (automatic, or use the button at top right)</li>
@@ -867,7 +881,7 @@ en:{
 document.documentElement.lang=L;
 const $=id=>document.getElementById(id);
 const COL=['#ff3b5c','#ff9500','#ffd60a','#2bd96b','#2f80ff'];
-const VER='4.15.0',VDATE='2026-11-22';
+const VER='4.16.0',VDATE='2026-12-20';
 Object.assign(T,L=='ja'?{
  ver:'バージョン '+VER+'（'+VDATE.replace(/-/g,'/')+'）',
  eHead:'🌀 暴風域',eIn:'入っています',eInFor:h=>'入ってから約'+h+'時間',eInF:'入っているおそれ',eSoon:(d,h)=>d?'あと'+d+'日'+h+'時間':h?'あと約'+h+'時間':'まもなく',
@@ -2682,12 +2696,196 @@ $('mapAd').addEventListener('click',e=>{if(e.target.id=='mapAd')adClose()});
 {const _sh=show;show=function(i){_sh(i);if(i==1)setTimeout(()=>{adMaybe()},900)}}
 setTimeout(()=>{if(S.tab==1)adMaybe()},1600);
 /* v3.12.1: "new features" notice, shown once after an update (not on first install) */
-(function(){const NEWS={ja:['❄️ 台風がない時は、上空の寒気が地図に色で出るようにしました。色が濃いほど冷たい空気です（いま→12時間後→24時間後→36時間後を順番に表示）','右下の天気に「最低気温」と「北風」を足しました','冬（11月〜3月）は、アプリの見出しが「沖縄 台風・寒気」になります','地図の右下に、今日・明日・あさっての天気をいつも出すようにしました（台風がない時も）','世界地図の海に出ていた白いモヤモヤ（地図の英語の文字の残り）を消しました','進路予想の線が出ない台風（弱まっている時など）は、地図と文字で「進路予想の発表なし」と出るようにしました','もうすぐ温帯低気圧に変わる台風は、その後の予想を灰色の点線で出します','🌍世界の表示に、ハワイやアメリカ周辺の🥚ハリケーンのたまご（発生するかもしれない所）も出るようにしました'],
-en:['❄️ With no typhoon, the map now shows cold air in colour (darker = colder), flipping through now, +12h, +24h and +36h','The weather box now shows the low temperature and north wind','From November to March the title reads "Okinawa Typhoon & Cold Air"','Today / tomorrow / next-day weather now always shows at the bottom right of the map (even with no typhoon)','Removed the white smudges (leftover English map text) on the sea in the world view','When a typhoon has no track forecast (e.g. it is weakening), the map and text now say so','If a typhoon will soon turn extratropical, the forecast after that is shown as a gray dotted line','🌍 now also shows 🥚 hurricane eggs (areas that may develop) near Hawaii and the Americas']};
+(function(){const NEWS={ja:['🌏 地図の下に「世界の今」の地球儀を付けました。暗い所がいま夜で、昼と夜の境目がゆっくり動きます。左右になぞる・弾くとクルクル回せます','世界の都市の今の気温と、自分の地域との気温差を一覧で出すようにしました。都市を押すと地球がその街へ回ります','❄️ 台風がない時は、上空の寒気が地図に色で出るようにしました。色が濃いほど冷たい空気です（いま→12時間後→24時間後→36時間後を順番に表示）','右下の天気に「最低気温」と「北風」を足しました','冬（11月〜3月）は、アプリの見出しが「沖縄 台風・寒気」になります','地図の右下に、今日・明日・あさっての天気をいつも出すようにしました（台風がない時も）','世界地図の海に出ていた白いモヤモヤ（地図の英語の文字の残り）を消しました','進路予想の線が出ない台風（弱まっている時など）は、地図と文字で「進路予想の発表なし」と出るようにしました','もうすぐ温帯低気圧に変わる台風は、その後の予想を灰色の点線で出します','🌍世界の表示に、ハワイやアメリカ周辺の🥚ハリケーンのたまご（発生するかもしれない所）も出るようにしました'],
+en:['🌏 Added a "World now" globe under the map: the dark side is night now and the day/night line moves slowly. Swipe left/right to spin','Current temperatures of world cities and the difference from your area are listed. Tap a city to spin the globe to it','❄️ With no typhoon, the map now shows cold air in colour (darker = colder), flipping through now, +12h, +24h and +36h','The weather box now shows the low temperature and north wind','From November to March the title reads "Okinawa Typhoon & Cold Air"','Today / tomorrow / next-day weather now always shows at the bottom right of the map (even with no typhoon)','Removed the white smudges (leftover English map text) on the sea in the world view','When a typhoon has no track forecast (e.g. it is weakening), the map and text now say so','If a typhoon will soon turn extratropical, the forecast after that is shown as a gray dotted line','🌍 now also shows 🥚 hurricane eggs (areas that may develop) near Hawaii and the Americas']};
  const seen=S.seenVer;if(FIRST){S.seenVer=VER;save();return}if(seen===VER||String(seen||'').split('.').slice(0,2).join('.')===VER.split('.').slice(0,2).join('.')){if(seen!==VER){S.seenVer=VER;save()}return}
  const done=()=>{S.seenVer=VER;save()};
  const ja=L=='ja',li=(ja?NEWS.ja:NEWS.en).map(x=>'<li style="margin:6px 0">'+x+'</li>').join('');
  setTimeout(()=>{try{$('dbody').innerHTML='<div style="font-size:20px;font-weight:900;margin-bottom:4px">🎉 '+(ja?'新しい機能が追加されました':'New features added')+'</div><div style="font-size:13px;color:var(--sub);margin-bottom:6px">'+(ja?'バージョン ':'Version ')+VER+'</div><ul style="margin:0;padding-left:20px;font-size:16px;font-weight:700;line-height:1.5">'+li+'</ul>';if(!$('dlg').open)$('dlg').showModal();$('dlg').addEventListener('close',done,{once:true})}catch(e){}},1200)})();
+</script>
+<script>
+/* ---------- v4.16.0: 🌏 地球儀「世界の今」 ----------
+   ・昼と夜の境目：太陽の位置を計算して、夜の側を暗くする（計算だけなので電波がなくても動く）
+   ・世界の気温：Open-Meteo（無料・登録なし）から都市の今の気温を取得。基準の場所（現在地の県・選んだ県・沖縄）との差を出す
+     送るのは決まった都市と県庁所在地の位置だけ。あなたの現在地はどこにも送りません
+   ・陸地の形：地図と同じ Esri の世界地図（いちばん粗い16枚）から作り、スマホの中にしまっておく（次からは電波なしでも出る） */
+(function(){
+const ja=L=='ja',RAD=Math.PI/180;
+const CITIES=[
+ {k:'oka',ja:'沖縄',en:'Okinawa',la:26.21,lo:127.68},
+ {k:'tyo',ja:'東京',en:'Tokyo',la:35.68,lo:139.69},
+ {k:'spk',ja:'札幌',en:'Sapporo',la:43.06,lo:141.35},
+ {k:'sel',ja:'ソウル',en:'Seoul',la:37.57,lo:126.98},
+ {k:'bjs',ja:'北京',en:'Beijing',la:39.90,lo:116.40},
+ {k:'hrb',ja:'ハルビン',en:'Harbin',la:45.80,lo:126.53},
+ {k:'hnl',ja:'ハワイ',en:'Hawaii',la:21.31,lo:-157.86},
+ {k:'syd',ja:'シドニー',en:'Sydney',la:-33.87,lo:151.21},
+ {k:'sin',ja:'シンガポール',en:'Singapore',la:1.35,lo:103.82},
+ {k:'mow',ja:'モスクワ',en:'Moscow',la:55.76,lo:37.62},
+ {k:'lon',ja:'ロンドン',en:'London',la:51.51,lo:-0.13},
+ {k:'nyc',ja:'ニューヨーク',en:'New York',la:40.71,lo:-74.01},
+ {k:'dxb',ja:'ドバイ',en:'Dubai',la:25.20,lo:55.27}];
+const E={tw:1024,th:512,mask:null,tex:null,lam:128*RAD,phi:20*RAD,anim:null,drag:null,vis:false,still:true,bakeAt:0,cw:0,R:0,tbl:null,tblPhi:null,pts:[],lbl:[],sel:-1};
+const cv=$('eCv'),ctx=cv.getContext('2d');
+
+/* ---------- 基準の場所：現在地の県 → 選んだ県 → 沖縄（県庁所在地の位置を使う） ---------- */
+function hav2(a,b){const d1=(b.la-a.la)*RAD,d2=(b.lo-a.lo)*RAD,x=Math.sin(d1/2)**2+Math.cos(a.la*RAD)*Math.cos(b.la*RAD)*Math.sin(d2/2)**2;return 12742*Math.asin(Math.sqrt(x))}
+function base(){let k=(S.me&&S.me.pref)||S.pref||'oki';const p=PREFS.find(x=>x[0]==k)||PREFS.find(x=>x[0]=='oki');
+ const b={k:'base',la:p[3][0][0],lo:p[3][0][1],ja:p[1]=='東京都'?'東京':p[1]=='北海道'?'北海道':p[1].replace(/[県府]$/,''),en:p[2]};
+ const near=CITIES.find(c=>hav2(c,b)<80);return near?{c:near,k:near.k}:{c:b,k:'base'}}
+function places(){const b=base();const a=CITIES.slice();if(b.k=='base')a.unshift(b.c);return {list:a,bk:b.k}}
+
+/* ---------- 太陽の位置（赤緯と、太陽が真上にある経度） ---------- */
+function sun(ms){const d=ms/86400000-10957.5,g=(357.529+.98560028*d)*RAD,q=280.459+.98564736*d,Ls=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*RAD,e=(23.439-.00000036*d)*RAD;
+ const dec=Math.asin(Math.sin(e)*Math.sin(Ls)),ra=Math.atan2(Math.cos(e)*Math.sin(Ls),Math.cos(Ls)),gm=((18.697374558+24.06570982441908*d)%24+24)%24;
+ let lo=ra/RAD-gm*15;lo=((lo+540)%360)-180;return {dec,lo:lo*RAD}}
+function elev(la,lo,s){return Math.sin(la*RAD)*Math.sin(s.dec)+Math.cos(la*RAD)*Math.cos(s.dec)*Math.cos(lo*RAD-s.lo)}
+
+/* ---------- 陸地の形（0〜255 = 陸の割合）。スマホにしまっておく ---------- */
+const MK='oktEarthMask';
+function maskFromImg(im){const c=document.createElement('canvas');c.width=E.tw;c.height=E.th;const x=c.getContext('2d');x.drawImage(im,0,0,E.tw,E.th);
+ const d=x.getImageData(0,0,E.tw,E.th).data,m=new Uint8Array(E.tw*E.th);for(let i=0;i<m.length;i++)m[i]=d[i*4];return m}
+function saveMask(m){try{const c=document.createElement('canvas');c.width=E.tw;c.height=E.th;const x=c.getContext('2d'),id=x.createImageData(E.tw,E.th);
+ for(let i=0;i<m.length;i++){const v=m[i];id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255}x.putImageData(id,0,0);localStorage.setItem(MK,c.toDataURL('image/png'))}catch(e){}}
+function loadSaved(){return new Promise(res=>{let u=null;try{u=localStorage.getItem(MK)}catch(e){}if(!u)return res(null);const im=new Image();im.onload=()=>{try{res(maskFromImg(im))}catch(e){res(null)}};im.onerror=()=>res(null);im.src=u})}
+function tile(z,x,y){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>res(null),15000);
+ im.onload=()=>Promise.all([WP,LP]).then(()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,256,256);
+  const id=g.getImageData(0,0,256,256);cleanTile(id.data,z);res(id.data)}catch(e){res(null)}});im.onerror=()=>{clearTimeout(t);res(null)};im.src=cartoURL(z,x,y)})}
+async function buildMask(){const N=4,W=256*N,T=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)T.push(tile(2,x,y));const D=await Promise.all(T);if(D.some(d=>!d))return null;
+ const LC=LREF||[236,236,236],den=(LC[0]-SEA[0])||1,m=new Uint8Array(E.tw*E.th);
+ for(let r=0;r<E.th;r++){const la=90-(r+.5)/E.th*180;
+  for(let c=0;c<E.tw;c++){let v;if(la>84.5)v=0;else if(la<-84.5)v=255;else{const lo=-180+(c+.5)/E.tw*360,s=Math.sin(la*RAD),
+    my=(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*W,mx=(lo+180)/360*W,X=Math.min(W-1,Math.max(0,mx|0)),Y=Math.min(W-1,Math.max(0,my|0)),d=D[(Y>>8)*N+(X>>8)],i=((Y&255)*256+(X&255))*4;
+    v=Math.round(Math.min(1,Math.max(0,(d[i]-SEA[0])/den))*255)}m[r*E.tw+c]=v}}
+ return m}
+async function getMask(){E.mask=await loadSaved();if(E.mask){bake(true);draw()}
+ if(!navigator.onLine&&E.mask)return;const m=await buildMask();if(m){E.mask=m;saveMask(m);bake(true);draw()}else if(!E.mask)note()}
+
+/* ---------- 地球の絵（昼と夜を焼き込んだ平らな絵。1分ごとに作り直す） ---------- */
+function bake(force){if(!force&&Date.now()-E.bakeAt<60000)return;E.bakeAt=Date.now();const W=E.tw,H=E.th,s=sun(Date.now());
+ if(!E.tex)E.tex=new Uint32Array(W*H);const m=E.mask,sd=Math.sin(s.dec),cd=Math.cos(s.dec),cl=new Float32Array(W);
+ for(let c=0;c<W;c++)cl[c]=Math.cos((-180+(c+.5)/W*360)*RAD-s.lo);
+ for(let r=0;r<H;r++){const la=90-(r+.5)/H*180,sp=Math.sin(la*RAD),cp=Math.cos(la*RAD),ice=Math.abs(la)>62?Math.min(1,(Math.abs(la)-62)/10):0;
+  for(let c=0;c<W;c++){const a=m?m[r*W+c]/255:0,h=sp*sd+cp*cd*cl[c];
+   /* 昼の色：海は青、陸は緑。寒い所の陸は白っぽく */
+   let R=28+(120-28)*a,G=104+(172-104)*a,B=176+(96-176)*a;if(ice&&a>.3){R+=(236-R)*ice;G+=(242-G)*ice;B+=(248-B)*ice}
+   /* 夜は暗い紺に。境目は少しずつ（約6°の薄明かり） */
+   const day=h>=.02?1:h<=-.11?0:(h+.11)/.13,dd=day*day*(3-2*day);
+   const nR=R*.16+6,nG=G*.16+12,nB=B*.2+34;R=nR+(R-nR)*dd;G=nG+(G-nG)*dd;B=nB+(B-nB)*dd;
+   /* 夕焼け色の帯 */
+   const gl=Math.exp(-(((h+.03)/.045)**2))*.55;R+=(255-R)*gl;G+=(150-G)*gl*.8;B+=(70-B)*gl*.6;
+   E.tex[r*W+c]=0xff000000|(Math.min(255,B)|0)<<16|(Math.min(255,G)|0)<<8|(Math.min(255,R)|0)}}}
+
+/* ---------- 丸い地球に貼る（正射図法）。傾きが変わった時だけ表を作り直す ---------- */
+function table(){const n=E.cw,R=E.R,cx=n/2,cy=n/2,sp=Math.sin(E.phi),cp=Math.cos(E.phi),idx=[],row=[],col=[],sh=[];
+ for(let y=Math.max(0,Math.floor(cy-R));y<Math.min(n,Math.ceil(cy+R));y++)for(let x=Math.max(0,Math.floor(cx-R));x<Math.min(n,Math.ceil(cx+R));x++){
+  const X=(x+.5-cx)/R,Y=-(y+.5-cy)/R,p=Math.hypot(X,Y);if(p>1)continue;const c=Math.asin(p),sc=Math.sin(c),cc=Math.cos(c);
+  const la=p<1e-9?E.phi:Math.asin(cc*sp+Y*sc*cp/p),dl=Math.atan2(X*sc,p*cc*cp-Y*sc*sp);
+  idx.push(y*n+x);row.push(Math.min(E.th-1,Math.max(0,((90-la/RAD)/180*E.th)|0)));col.push(Math.round(dl/(2*Math.PI)*E.tw));sh.push(Math.round((.62+.38*Math.pow(cc,.6))*256))}
+ E.tbl={idx:Int32Array.from(idx),row:Int32Array.from(row),col:Int32Array.from(col),sh:Uint16Array.from(sh)};E.tblPhi=E.phi;E.img=ctx.createImageData(n,n);E.buf=new Uint32Array(E.img.data.buffer)}
+function proj(la,lo){const sp=Math.sin(E.phi),cp=Math.cos(E.phi),p=la*RAD,dl=lo*RAD-E.lam,cc=sp*Math.sin(p)+cp*Math.cos(p)*Math.cos(dl);
+ return {x:E.cw/2+E.R*Math.cos(p)*Math.sin(dl),y:E.cw/2-E.R*(cp*Math.sin(p)-sp*Math.cos(p)*Math.cos(dl)),v:cc}}
+
+/* ---------- 気温データ ---------- */
+const WK='oktWorldT';let WT=lsGet(WK),wBusy=0;
+async function wtLoad(force){const pl=places(),key=pl.list.map(c=>c.la.toFixed(2)+','+c.lo.toFixed(2)).join('|');
+ if(WT&&WT.key==key&&!force&&Date.now()-WT.at<1800000)return;if(wBusy)return;wBusy=1;
+ try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+pl.list.map(c=>c.la).join(',')+'&longitude='+pl.list.map(c=>c.lo).join(',')+'&current=temperature_2m,weather_code&timezone=auto');
+  if(!r.ok)throw 0;let j=await r.json();if(!Array.isArray(j))j=[j];if(j.length!=pl.list.length)throw 0;
+  WT={at:Date.now(),key,v:j.map(o=>({t:o.current&&o.current.temperature_2m,w:o.current&&o.current.weather_code,off:o.utc_offset_seconds||0}))};lsSet(WK,WT)}catch(e){}
+ wBusy=0;list();draw()}
+function valFor(i){const pl=places(),key=pl.list.map(c=>c.la.toFixed(2)+','+c.lo.toFixed(2)).join('|');return WT&&WT.key==key&&WT.v[i]&&WT.v[i].t!=null?WT.v[i]:null}
+function tcol(t){return t==null?'#6b7b8c':t<=-15?'#6a3df0':t<=-5?'#2f5bff':t<=5?'#1f8fe0':t<=15?'#1a9e6e':t<=25?'#e08a10':'#e8462a'}
+function wIcon(w,night){if(w==null)return '';if(w<=1)return night?'🌙':'☀️';if(w==2)return night?'☁️':'⛅';if(w==3)return '☁️';if(w==45||w==48)return '🌫️';
+ if(w>=71&&w<=77||w==85||w==86)return '❄️';if(w>=95)return '⛈️';if(w>=80)return '🌦️';return '🌧️'}
+const tf=t=>(t<0?'−':'')+Math.abs(Math.round(t))+'℃';
+function localT(off){const d=new Date(Date.now()+off*1000);return d.getUTCHours()+':'+String(d.getUTCMinutes()).padStart(2,'0')}
+
+/* ---------- 描く ---------- */
+function size(){const w=Math.min(cv.parentNode.clientWidth||340,460),dpr=Math.min(2,window.devicePixelRatio||1),n=Math.round(w*dpr);
+ if(n!==E.cw||!E.tbl){cv.width=cv.height=n;cv.style.width=cv.style.height=w+'px';E.cw=n;E.dpr=dpr;E.R=n*.37;E.tbl=null}}
+function draw(){if(!E.cw)size();if(!E.cw)return;if(!E.tbl||E.tblPhi!==E.phi)table();if(!E.tex)bake(true);
+ const n=E.cw,R=E.R,b=E.buf,T=E.tbl,tex=E.tex,c0=Math.round(((E.lam/RAD+180)/360)*E.tw),msk=E.tw-1;b.fill(0);
+ for(let i=0;i<T.idx.length;i++){const v=tex[T.row[i]*E.tw+((T.col[i]+c0)&msk)],s=T.sh[i];
+  b[T.idx[i]]=0xff000000|((((v>>16)&255)*s>>8)<<16)|((((v>>8)&255)*s>>8)<<8)|(((v&255)*s)>>8)}
+ ctx.putImageData(E.img,0,0);
+ /* 大気のうっすらした光 */
+ const g=ctx.createRadialGradient(n/2,n/2,R*.97,n/2,n/2,R*1.08);g.addColorStop(0,'rgba(120,190,255,.55)');g.addColorStop(1,'rgba(120,190,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(n/2,n/2,R*1.08,0,2*Math.PI);ctx.moveTo(n/2+R*.97,n/2);ctx.arc(n/2,n/2,R*.97,0,2*Math.PI,true);ctx.fill('evenodd');
+ marks()}
+function marks(){const pl=places(),s=sun(Date.now()),u=E.dpr,P=[];
+ pl.list.forEach((c,i)=>{const p=proj(c.la,c.lo);if(p.v<=.02)return;const night=elev(c.la,c.lo,s)<-.02,isB=(pl.bk=='base'?c.k=='base':c.k==pl.bk);P.push({i,c,p,night,isB})});
+ /* 都市の点：夜の街は明かりが灯る */
+ P.forEach(o=>{const {x,y}=o.p;if(o.night){const g=ctx.createRadialGradient(x,y,0,x,y,11*u);g.addColorStop(0,'rgba(255,226,120,.95)');g.addColorStop(.35,'rgba(255,200,80,.55)');g.addColorStop(1,'rgba(255,190,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,11*u,0,7);ctx.fill()}
+  ctx.beginPath();ctx.arc(x,y,(o.isB?5:3.6)*u,0,7);ctx.fillStyle=o.night?'#fff4c2':'#ffffff';ctx.fill();ctx.lineWidth=1.6*u;ctx.strokeStyle=o.isB?'#ffcf33':'#0a1f44';ctx.stroke()});
+ E.pts=P;if(!E.still)return;
+ /* 名前と気温の札：ほかの札・点・線に重ならない所を探して、線でつなぐ（線は札の下に描く。置けない札は出さず、下の一覧で見られる） */
+ const fs=13*u,pad=5*u,h=fs+pad*1.6,placed=[],segs=[],out=[],n=E.cw;
+ ctx.font='900 '+fs+'px "Hiragino Sans","Noto Sans JP",system-ui,sans-serif';
+ const ov=(r,q)=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1];
+ const cross=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)!=o(a,b,d)&&o(c,d,a)!=o(c,d,b)};
+ const segRect=(a,b,r)=>{if(Math.max(a[0],b[0])<r[0]||Math.min(a[0],b[0])>r[2]||Math.max(a[1],b[1])<r[1]||Math.min(a[1],b[1])>r[3])return false;
+  const in_=p=>p[0]>r[0]&&p[0]<r[2]&&p[1]>r[1]&&p[1]<r[3];if(in_(a)||in_(b))return true;const c=[[r[0],r[1]],[r[2],r[1]],[r[2],r[3]],[r[0],r[3]]];for(let k=0;k<4;k++)if(cross(a,b,c[k],c[(k+1)%4]))return true;return false};
+ const order=P.slice().sort((a,b)=>(b.isB-a.isB)||(b.p.v-a.p.v));
+ order.forEach(o=>{const v=valFor(o.i),tx=(ja?o.c.ja:o.c.en)+' '+(v?tf(v.t):'--'),w=ctx.measureText(tx).width+pad*2,{x,y}=o.p,me=[x,y];
+  const dots=P.filter(q=>q!==o).map(q=>[q.p.x-6*u,q.p.y-6*u,q.p.x+6*u,q.p.y+6*u]);
+  const ox=x-n/2,oy=y-n/2,ol=Math.hypot(ox,oy)||1,dirs=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]].sort((a,b)=>(b[0]*ox+b[1]*oy)/Math.hypot(...b)/ol-(a[0]*ox+a[1]*oy)/Math.hypot(...a)/ol);
+  let best=null;
+  for(const dist of [6,20,36,54,76])for(const d of dirs){const cx=x+d[0]*(w/2+dist*u),cy=y+d[1]*(h/2+dist*u*.8),r=[cx-w/2,cy-h/2,cx+w/2,cy+h/2];
+   if(r[0]<2||r[1]<2||r[2]>n-2||r[3]>n-2)continue;if(placed.some(q=>ov(r,q))||dots.some(q=>ov(r,q))||segs.some(sg=>segRect(sg[0],sg[1],r)))continue;
+   const nx=Math.max(r[0],Math.min(x,r[2])),ny=Math.max(r[1],Math.min(y,r[3])),sg=[me,[nx,ny]],long=Math.hypot(nx-x,ny-y)>6*u;
+   if(long&&(placed.some(q=>segRect(sg[0],sg[1],q))||segs.some(t=>cross(sg[0],sg[1],t[0],t[1]))||dots.some(q=>segRect(sg[0],sg[1],q))))continue;
+   best={r,cx,cy,sg:long?sg:null};break}
+  if(!best)return;placed.push(best.r);if(best.sg)segs.push(best.sg);out.push({o,v,tx,w,best})});
+ ctx.lineCap='round';segs.forEach(sg=>{ctx.beginPath();ctx.moveTo(sg[0][0],sg[0][1]);ctx.lineTo(sg[1][0],sg[1][1]);ctx.strokeStyle='#fff';ctx.lineWidth=4*u;ctx.stroke();ctx.strokeStyle='#0a1f44';ctx.lineWidth=2*u;ctx.stroke()});
+ out.forEach(({o,v,tx,w,best})=>{const r=best.r;ctx.fillStyle=tcol(v&&v.t);rr(r[0],r[1],w,h,h/2);ctx.fill();ctx.lineWidth=(o.isB?3:1.5)*u;ctx.strokeStyle=o.isB?'#ffcf33':'rgba(255,255,255,.85)';ctx.stroke();
+  ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText(tx,best.cx,best.cy+.5*u)})}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+/* ---------- 回す ---------- */
+const ease=t=>1-Math.pow(1-t,3),clampPhi=la=>Math.max(-35,Math.min(45,la*.6))*RAD;
+function spinTo(lo,la,ms,turns){const l0=E.lam,p0=E.phi;let dl=((lo*RAD-l0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;dl-=(turns||0)*2*Math.PI;
+ const p1=clampPhi(la),t0=performance.now(),D=still?0:ms;E.still=false;cancelAnimationFrame(E.anim);
+ const st=t=>{const k=D?Math.min(1,(t-t0)/D):1,e=ease(k);E.lam=l0+dl*e;E.phi=p0+(p1-p0)*e;if(k<1){draw();E.anim=requestAnimationFrame(st)}else{E.still=true;draw()}};E.anim=requestAnimationFrame(st)}
+/* 指でなぞると回る。勢いよく弾くと、しばらくクルクル回って止まる */
+cv.addEventListener('pointerdown',e=>{cancelAnimationFrame(E.anim);E.drag={x:e.clientX,l:E.lam,id:e.pointerId,hx:[[performance.now(),e.clientX]]};E.still=false;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{const d=E.drag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x;E.lam=d.l-dx*E.dpr/E.R;d.hx.push([performance.now(),e.clientX]);if(d.hx.length>6)d.hx.shift();
+ if(!E.raf)E.raf=requestAnimationFrame(()=>{E.raf=0;draw()})});
+const up=e=>{const d=E.drag;if(!d)return;E.drag=null;const a=d.hx[0],b=d.hx[d.hx.length-1],dt=b[0]-a[0];
+ let v=dt>0&&performance.now()-b[0]<120?-(b[1]-a[1])/dt*E.dpr/E.R:0;/* 1ミリ秒あたりに回る角度 */
+ if(still||Math.abs(v)<.0004){E.still=true;draw();return}v=Math.max(-.02,Math.min(.02,v));let t0=performance.now();
+ const st=t=>{const dt2=t-t0;t0=t;E.lam+=v*dt2;v*=Math.pow(.9975,dt2);if(Math.abs(v)>.00008){draw();E.anim=requestAnimationFrame(st)}else{E.still=true;draw()}};E.anim=requestAnimationFrame(st)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+/* ---------- 一覧（気温の高い順。基準との差を棒で） ---------- */
+function list(){const pl=places(),s=sun(Date.now()),bi=pl.list.findIndex(c=>pl.bk=='base'?c.k=='base':c.k==pl.bk),bv=valFor(bi),bn=ja?pl.list[bi].ja:pl.list[bi].en;
+ const rows=pl.list.map((c,i)=>({c,i,v:valFor(i),night:elev(c.la,c.lo,s)<-.02})).sort((a,b)=>(b.v?b.v.t:-99)-(a.v?a.v.t:-99));
+ $('eList').innerHTML=rows.map(o=>{const isB=o.i==bi,t=o.v?o.v.t:null,d=t!=null&&bv?t-bv.t:null,w=d==null?0:Math.min(50,Math.abs(d)/40*50);
+  const dtx=isB?(ja?'★ 基準':'★ Base'):d==null?'':Math.abs(d)<.5?(ja?bn+'と同じくらい':'same as '+bn):(ja?bn+'より'+(d>0?'+':'−')+Math.abs(Math.round(d))+'℃':(d>0?'+':'−')+Math.abs(Math.round(d))+'℃ vs '+bn);
+  return '<button type="button" class="erow'+(isB?' eb':'')+'" data-i="'+o.i+'"><span class="en">'+(ja?o.c.ja:o.c.en)+'</span><span class="ei">'+wIcon(o.v&&o.v.w,o.night)+'</span>'+
+   '<span class="et" style="color:'+tcol(t)+'">'+(t==null?'--':tf(t))+'</span><span class="el">'+(o.v?(ja?'現地 ':'')+localT(o.v.off)+(o.night?(ja?' 夜':' night'):(ja?' 昼':' day')):'')+'</span>'+
+   '<span class="ebar"><i style="'+(d==null||isB?'width:0':(d<0?'right:50%;width:'+w+'%;background:#2f7bff':'left:50%;width:'+w+'%;background:#ff5a3c'))+'"></i></span><span class="ed">'+dtx+'</span></button>'}).join('');
+ note()}
+$('eList').addEventListener('click',e=>{const b=e.target.closest('.erow');if(!b)return;const c=places().list[+b.dataset.i];if(!c)return;
+ document.querySelectorAll('#eList .erow').forEach(x=>x.classList.toggle('sel',x===b));spinTo(c.lo,c.la,1300);try{cv.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})}catch(_){}});
+function note(){const pl=places(),b=pl.list.find(c=>pl.bk=='base'?c.k=='base':c.k==pl.bk),bn=ja?b.ja:b.en;let t='';
+ if(WT&&WT.at){const x=new Date(WT.at);t=(ja?'気温は ':'Temperatures at ')+(x.getMonth()+1)+'/'+x.getDate()+' '+x.getHours()+':'+String(x.getMinutes()).padStart(2,'0')+(ja?' の時点':'')}
+ else t=ja?'気温：取得中、または取得できません（電波のある所で開いてね）':'Temperatures: loading or not available';
+ const lm=E.mask?'':(ja?'・陸地の形：電波のある所で一度開くと出ます':' · Land shapes appear after opening once online');
+ $('eNote').innerHTML=t+lm+'<br>'+(ja?'暗い所＝いま夜。境目はゆっくり動いています。左右になぞる・弾くとクルクル回せます':'Dark side = night now. The line moves slowly. Swipe or flick left/right to spin')+'<br>'+
+  (ja?'基準：'+bn+(S.me?'（現在地の県）':'')+'。送るのは都市と県庁所在地の位置だけで、あなたの現在地は送りません。出典：Open-Meteo':'Base: '+bn+'. Only city positions are sent, never your location. Data: Open-Meteo')}
+
+/* ---------- 見えている時だけ動かす ---------- */
+function start(){size();const b=base().c;E.phi=clampPhi(b.la);if(!E.opened){E.opened=1;E.lam=(b.lo+170)*RAD;draw();spinTo(b.lo,b.la,2600,0)}else draw();list();wtLoad()}
+$('eTt').textContent=ja?'🌏 世界の今':'🌏 The world now';$('eSub').textContent=ja?'昼と夜・気温':'Day, night & temperature';
+try{new IntersectionObserver(es=>{E.vis=es[0].isIntersecting;if(E.vis){if(!E.started){E.started=1;getMask();start()}else{bake();draw();wtLoad()}}},{threshold:.15}).observe(cv)}catch(e){E.started=1;getMask();start()}
+setInterval(()=>{if(!E.vis||document.hidden||!E.started)return;bake();if(E.still)draw();list();wtLoad()},60000);
+addEventListener('resize',()=>{if(!E.started)return;clearTimeout(E.rz);E.rz=setTimeout(()=>{size();draw()},200)});
+addEventListener('online',()=>{if(E.started){if(!E.mask)getMask();wtLoad(true)}});
+/* 基準の県が変わった時に、一覧と札を作り直す */
+const _sv=save;window.save=function(){_sv.apply(this,arguments);try{if(E.started){const k=base().k+(S.me&&S.me.pref||S.pref);if(k!==E.bkey){E.bkey=k;list();draw();wtLoad()}}}catch(e){}};
+E.bkey=base().k+(S.me&&S.me.pref||S.pref);
+})();
+
 </script>
 <script>
 (async()=>{try{if(!window.claude||!window.claude.use)return;const dl=await window.claude.use('downloads');if(!dl)return;
@@ -2705,4 +2903,14 @@ en:['❄️ With no typhoon, the map now shows cold air in colour (darker = cold
  o.addEventListener('click',close);setTimeout(close,2600)})();</script></body>
 </html>
 
+<div id="cfNote" style="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:20px" role="button"><div style="background:#fff;color:#d40000;font-weight:900;font-size:20px;line-height:1.6;border:4px solid #d40000;border-radius:18px;padding:20px;max-width:520px;text-align:center;font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif"><span id="cfNoteT"></span><small id="cfNoteS" style="display:block;color:#333;font-size:14px;margin-top:10px;font-weight:700"></small></div></div>
+<script>
+{const K='mirateria.countNote.v1',el=document.getElementById('cfNote'),ja=(navigator.language||'ja').toLowerCase().startsWith('ja');
+document.getElementById('cfNoteT').textContent=ja?'本アプリは個人情報を収集しません。アプリが開かれた回数だけを数えています（名前や端末の情報は集めません）。':'This app does not collect personal information. It only counts how many times the app is opened (no names or device details).';
+document.getElementById('cfNoteS').textContent=ja?'タップで閉じます':'Tap to close';
+let seen=false;try{seen=localStorage.getItem(K)==='1'}catch(e){}
+if(!seen)el.style.display='flex';
+el.addEventListener('click',()=>{el.style.display='none';try{localStorage.setItem(K,'1')}catch(e){}});}
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "d8f249fdbbfe48959aab43828d1b3de8"}'></script><!-- End Cloudflare Web Analytics -->
 </body></html>
