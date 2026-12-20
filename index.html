@@ -2262,17 +2262,18 @@ async function sstLoad(){if(SSTD.busy)return;const c=SSTD.d||lsGet('oktSst');if(
 /* ---------- v4.15.0: cold air (寒気). Temperature about 1500 m up (850 hPa) from Open-Meteo (free, no key, nothing about you is sent).
    Shown by itself when there is no typhoon. 4 frames (now, +12h, +24h, +36h) are switched slowly like a flip-book (no heavy animation) ---------- */
 const CA={d:null,busy:0,f:0,tmr:0};
-const CALA=[],CALO=[];for(let a=20;a<=50;a+=2.5)CALA.push(a);for(let o=110;o<=150;o+=2.5)CALO.push(o);
+/* v4.17.0: 範囲を広げた（前は東経150度・北緯50度でぷっつり切れていた）。端はふわっと消える */
+const CALA=[],CALO=[];for(let a=15;a<=57.5;a+=2.5)CALA.push(a);for(let o=105;o<=165;o+=2.5)CALO.push(o);
 const CALV=[[6,'#9fe6ff',.30],[0,'#49b4ff',.30],[-6,'#2f63ff',.32],[-12,'#7b3df0',.36]];
 const caSlot=()=>Math.floor(Date.now()/10800000)*10800000;
 function coldOn(){if(S.view=='world')return false;try{return !tyAll().some(t=>!isExtra(t))}catch(e){return false}}
-async function caLoad(){if(CA.busy)return;const c=CA.d||lsGet('oktCold');if(c&&c.at>=caSlot()){CA.d=c;return}CA.busy=1;
+async function caLoad(){if(CA.busy)return;const c=CA.d||lsGet('oktCold2');if(c&&c.at>=caSlot()){CA.d=c;return}CA.busy=1;
  try{const la=[],lo=[];CALA.forEach(a=>CALO.forEach(o=>{la.push(a);lo.push(o)}));
   const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+la.join(',')+'&longitude='+lo.join(',')+'&hourly=temperature_850hPa&forecast_days=3&timezone=GMT');
   if(!r.ok)throw 0;let j=await r.json();if(!Array.isArray(j))j=[j];if(j.length!=la.length)throw 0;
   const tt=j[0].hourly.time.map(x=>Date.parse(x+'Z')),h0=Math.floor(Date.now()/3600000)*3600000,fr=[0,12,24,36].map(h=>tt.indexOf(h0+h*3600000)).filter(i=>i>=0);
   if(fr.length<2)throw 0;
-  CA.d={at:Date.now(),t:fr.map(i=>tt[i]),v:j.map(p=>fr.map(i=>{const x=p.hourly&&p.hourly.temperature_850hPa&&p.hourly.temperature_850hPa[i];return x==null?null:Math.round(x*10)/10}))};lsSet('oktCold',CA.d)}
+  CA.d={at:Date.now(),t:fr.map(i=>tt[i]),v:j.map(p=>fr.map(i=>{const x=p.hourly&&p.hourly.temperature_850hPa&&p.hourly.temperature_850hPa[i];return x==null?null:Math.round(x*10)/10}))};lsSet('oktCold2',CA.d)}
  catch(e){if(c)CA.d=c;else if(PREVIEW)CA.d=caFake()}CA.busy=0}
 /* preview only: a made-up cold tongue that comes south, so the look can be checked */
 function caFake(){const h0=Math.floor(Date.now()/3600000)*3600000,t=[0,12,24,36].map(h=>h0+h*3600000),v=[];
@@ -2300,6 +2301,16 @@ function drawCold(notes){const g=$('gCold');if(!g)return;while(g.firstChild)g.re
    tx.appendChild(sv2('tspan',{class:'catt',x:tip[0],dy:'1.25em'},caLabel(k)));fg.appendChild(tx)}
   g.appendChild(fg)}
  if(!any)return;
+ /* 範囲の端（データの切れ目）を、ふわっと消す（横と縦のグラデーションのマスクを重ねる） */
+ {const sv=g.ownerSVGElement,a=GP(CALO[0],CALA[CALA.length-1]),b=GP(CALO[CALO.length-1],CALA[0]);let df=sv.querySelector('#caDefs');
+  if(!df){df=sv2('defs',{id:'caDefs'});sv.insertBefore(df,sv.firstChild)}while(df.firstChild)df.removeChild(df.firstChild);
+  const mkG=(id,x2,y2)=>{const lg=sv2('linearGradient',{id,x1:0,y1:0,x2,y2});[[0,0],[.12,1],[.88,1],[1,0]].forEach(s=>lg.appendChild(sv2('stop',{offset:s[0],'stop-color':'#fff','stop-opacity':s[1]})));df.appendChild(lg)};
+  mkG('caGH',1,0);mkG('caGV',0,1);
+  const mkM=(id,gid)=>{const mk=sv2('mask',{id,maskUnits:'userSpaceOnUse',x:a[0],y:a[1],width:b[0]-a[0],height:b[1]-a[1]});mk.appendChild(sv2('rect',{x:a[0],y:a[1],width:b[0]-a[0],height:b[1]-a[1],fill:'url(#'+gid+')'}));df.appendChild(mk)};
+  mkM('caMH','caGH');mkM('caMV','caGV');
+  g.querySelectorAll('.caF').forEach(f=>{const lb=[...f.querySelectorAll('text')],o=sv2('g',{mask:'url(#caMH)'}),i=sv2('g',{mask:'url(#caMV)'});o.appendChild(i);[...f.childNodes].forEach(c=>{if(c.tagName!='text')i.appendChild(c)});f.insertBefore(o,f.firstChild);lb.forEach(t=>f.appendChild(t))})}
+ /* 「寒気」の文字が画面の端で切れないように、内側へ寄せる */
+ try{const vb=(sv.getAttribute('viewBox')||'').split(' ').map(Number);if(vb.length==4)g.querySelectorAll('text.cat').forEach(t=>{const x=+t.getAttribute('x'),w=px(110)/2,lo=vb[0]+w+px(6),hi=vb[0]+vb[2]-w-px(6),nx=Math.max(lo,Math.min(hi,x));if(nx!==x){t.setAttribute('x',nx);t.querySelectorAll('tspan[x]').forEach(s=>s.setAttribute('x',nx))}})}catch(e){}
  notes.push('❄️ '+(ja?'上空の寒気：色が濃いほど冷たい（紺＝雪の目安）':'Cold air aloft: darker = colder (navy = snow likely)')+' <b id="caT">'+caLabel(CA.f%nF)+'</b>'+(d.fake?(ja?'（見本）':' (sample)'):''));
  /* flip-book: change the frame every 1.3 s, and stay a little longer on the last one */
  let hold=0;CA.tmr=setInterval(()=>{if(document.hidden)return;if(CA.f%nF==nF-1&&hold<1){hold++;return}hold=0;const fs=g.querySelectorAll('.caF');if(!fs.length){clearInterval(CA.tmr);return}
