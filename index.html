@@ -791,6 +791,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <dialog id="dlg"><div id="dbody"></div><button class="go" id="dclose" style="width:100%;margin-top:8px"></button></dialog>
 
 <script>
+/* v4.17.1: 前回iPhoneの中で落ちていたら、次は軽い表示で開く（何度も落ちて開けなくなるのを防ぐ） */
+window.OKLITE=false;try{const K='oktAlive',Z='oktLite',lv='4.17.1';if(localStorage.getItem(K)==='1')localStorage.setItem(Z,lv);window.OKLITE=localStorage.getItem(Z)===lv;
+ const on=()=>{try{localStorage.setItem(K,'1')}catch(e){}},off=()=>{try{localStorage.removeItem(K)}catch(e){}};if(!document.hidden)on();
+ addEventListener('pagehide',off);addEventListener('pageshow',()=>{if(!document.hidden)on()});document.addEventListener('visibilitychange',()=>document.hidden?off():on());
+ if(window.OKLITE){const ja=/^ja/i.test(navigator.language||'ja'),b=document.createElement('div');b.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:200;background:#0e2a55;color:#fff;border:2px solid #ffcf33;border-radius:14px;padding:10px 12px;font:700 15px/1.5 -apple-system,sans-serif;display:flex;gap:8px;align-items:center';
+  b.innerHTML='<span style="flex:1">'+(ja?'前回うまく開けなかったので、軽い表示にしています':'Opened in light mode because the last visit crashed')+'</span><button type="button" style="border:0;border-radius:10px;padding:10px;font:800 14px sans-serif;background:#ffcf33;color:#12263a">'+(ja?'ふつうに戻す':'Normal')+'</button><button type="button" aria-label="close" style="border:0;border-radius:10px;padding:10px 12px;font:800 16px sans-serif;background:#fff;color:#12263a">×</button>';
+  const q=b.querySelectorAll('button');q[0].onclick=()=>{try{localStorage.removeItem(Z)}catch(e){}location.reload()};q[1].onclick=()=>b.remove();document.body.appendChild(b)}}catch(e){}
 const PREVIEW=/claude/i.test(location.hostname)||location.protocol=='file:';
 (function(){if(!PREVIEW)return;const MS={bus:'part',text:'台風の接近にともない、一部の路線で運休しています。',uncertain:false,yui:'stop',ytext:'強風のため、全線で運転を見合わせています',yuncertain:false,error:false,checked:new Date().toISOString()};
 /* preview only: sample data that shows every feature (real data is used on the published site) */
@@ -889,7 +896,7 @@ en:{
 document.documentElement.lang=L;
 const $=id=>document.getElementById(id);
 const COL=['#ff3b5c','#ff9500','#ffd60a','#2bd96b','#2f80ff'];
-const VER='4.17.0',VDATE='2026-12-20';
+const VER='4.17.1',VDATE='2026-12-26';
 Object.assign(T,L=='ja'?{
  ver:'バージョン '+VER+'（'+VDATE.replace(/-/g,'/')+'）',
  eHead:'🌀 暴風域',eIn:'入っています',eInFor:h=>'入ってから約'+h+'時間',eInF:'入っているおそれ',eSoon:(d,h)=>d?'あと'+d+'日'+h+'時間':h?'あと約'+h+'時間':'まもなく',
@@ -2286,29 +2293,33 @@ function lowBand(LA,LO,val,th){let bp='';const nA=LA.length,nO=LO.length;
   if(pl.length>2)bp+='M'+pl.map(f4).join('L')+'Z'}return bp}
 function caLabel(k){const d=CA.d,ja=L=='ja';if(!d||!d.t[k])return '';const t=d.t[k],h=Math.round((t-Date.now())/3600000);
  if(Math.abs(h)<=2)return ja?'いま':'now';const x=new Date(t);return (x.getMonth()+1)+'/'+x.getDate()+' '+x.getHours()+(ja?'時':':00')+(h>0?(ja?'（'+h+'時間後）':' (+'+h+'h)'):'')}
+/* v4.17.1: 色の面は小さな絵（1コマ1枚）にして、端のぼかしもその中で済ませる。
+   前はSVGのマスクを8枚重ねていて、iPhoneのメモリを使いすぎて落ちることがあった */
+function coldImgs(d,nF){const a=GP(CALO[0],CALA[CALA.length-1]),b=GP(CALO[CALO.length-1],CALA[0]),x=a[0],y=a[1],w=b[0]-x,h=b[1]-y,rp=t=>Math.max(0,Math.min(1,Math.min(t,1-t)/.12)),fade=(X,Y)=>rp((X-x)/w)*rp((Y-y)/h);
+ if(!(CA.im&&CA.im.at===d.at&&CA.im.u.length===nF)){const W=560,H=Math.round(W*h/w),nO=CALO.length,mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},c=mk(),t=mk(),g=c.getContext('2d'),q=t.getContext('2d'),u=[];
+  for(let k=0;k<nF;k++){g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);const val=(i,j)=>{const z=d.v[i*nO+j];return z?z[k]:null};
+   CALV.forEach(lv=>{const bp=lowBand(CALA,CALO,val,lv[0]);if(!bp)return;q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,H);q.setTransform(W/w,0,0,H/h,-x*W/w,-y*H/h);const P=new Path2D(bp);q.fillStyle=q.strokeStyle=lv[1];q.lineWidth=w/W;q.fill(P);q.stroke(P);g.globalAlpha=lv[2];g.drawImage(t,0,0);g.globalAlpha=1});
+   g.globalCompositeOperation='destination-in';[[W,0],[0,H]].forEach(e=>{const l=g.createLinearGradient(0,0,e[0],e[1]);[[0,0],[.12,1],[.88,1],[1,0]].forEach(s=>l.addColorStop(s[0],'rgba(255,255,255,'+s[1]+')'));g.fillStyle=l;g.fillRect(0,0,W,H)});
+   u.push(c.toDataURL('image/png'))}
+  c.width=c.height=t.width=t.height=0;CA.im={at:d.at,u}}
+ return {x,y,w,h,u:CA.im.u,fade}}
 function drawCold(notes){const g=$('gCold');if(!g)return;while(g.firstChild)g.removeChild(g.firstChild);clearInterval(CA.tmr);CA.tmr=0;
  if(!coldOn())return;const ja=L=='ja',d=CA.d;
+ if(window.OKLITE){notes.push('❄️ '+(ja?'寒気：軽い表示のためお休み中':'Cold air: off in light mode'));return}
  if(!d||!d.t){notes.push('❄️ '+(ja?'寒気：取得中、または取得できません':'Cold air: loading or not available'));return}
  const nO=CALO.length,nF=d.t.length;let any=0;
+ const bx=coldImgs(d,nF);
  for(let k=0;k<nF;k++){const fg=sv2('g',{class:'caF'+(k==CA.f%nF?' on':'')}),val=(i,j)=>{const w=d.v[i*nO+j];return w?w[k]:null};let tip=null,tipLv=null;
   CALV.forEach(lv=>{const bp=lowBand(CALA,CALO,val,lv[0]);if(!bp)return;any=1;
-   const gg=sv2('g',{style:'opacity:'+lv[2]});gg.appendChild(sv2('path',{d:bp,fill:lv[1],stroke:lv[1],'stroke-width':'0.6','stroke-linejoin':'round'}));fg.appendChild(gg);
-   const segs=contour(CALA,CALO,val,lv[0]);if(segs.length){const p=segPath(segs);fg.appendChild(sv2('path',{class:'cae',d:p}));fg.appendChild(sv2('path',{class:'cal',d:p}));
+   const segs=contour(CALA,CALO,val,lv[0]);if(segs.length){[[.75,2,1],[.35,.75,.6],[.1,.35,.25]].forEach(b=>{const q=segs.filter(s=>{const f=bx.fade((s[0]+s[2])/2,(s[1]+s[3])/2);return f>=b[0]&&f<b[1]});if(!q.length)return;const p=segPath(q);fg.appendChild(sv2('path',{class:'cae',d:p,'stroke-opacity':b[2]}));fg.appendChild(sv2('path',{class:'cal',d:p,'stroke-opacity':b[2]}))});
     /* southern tip of the 0 ℃ line (or the 6 ℃ line) = how far south the cold air has come */
     if(lv[0]==6||lv[0]==0){let b=null;segs.forEach(q=>{[[q[0],q[1]],[q[2],q[3]]].forEach(pt=>{if(pt[0]<WX(115)||pt[0]>WX(148))return;if(!b||pt[1]>b[1])b=pt})});if(b&&(lv[0]==0||!tip)){tip=b;tipLv=lv[0]}}}});
+  if(bx.u[k])fg.insertBefore(sv2('image',{x:bx.x,y:bx.y,width:bx.w,height:bx.h,preserveAspectRatio:'none',href:bx.u[k]}),fg.firstChild);
   if(tip){const ok=GP(127.7,26.3),up=Math.hypot(tip[0]-ok[0],tip[1]-ok[1])<px(70),ty=up?tip[1]-px(34):tip[1]+px(20);/* never sit on top of the Okinawa name */
    const tx=sv2('text',{class:'cat',x:tip[0],y:ty,'text-anchor':'middle'});tx.appendChild(sv2('tspan',{},ja?'❄️ 寒気':'❄️ Cold air'));
    tx.appendChild(sv2('tspan',{class:'catt',x:tip[0],dy:'1.25em'},caLabel(k)));fg.appendChild(tx)}
   g.appendChild(fg)}
  if(!any)return;
- /* 範囲の端（データの切れ目）を、ふわっと消す（横と縦のグラデーションのマスクを重ねる） */
- {const sv=g.ownerSVGElement,a=GP(CALO[0],CALA[CALA.length-1]),b=GP(CALO[CALO.length-1],CALA[0]);let df=sv.querySelector('#caDefs');
-  if(!df){df=sv2('defs',{id:'caDefs'});sv.insertBefore(df,sv.firstChild)}while(df.firstChild)df.removeChild(df.firstChild);
-  const mkG=(id,x2,y2)=>{const lg=sv2('linearGradient',{id,x1:0,y1:0,x2,y2});[[0,0],[.12,1],[.88,1],[1,0]].forEach(s=>lg.appendChild(sv2('stop',{offset:s[0],'stop-color':'#fff','stop-opacity':s[1]})));df.appendChild(lg)};
-  mkG('caGH',1,0);mkG('caGV',0,1);
-  const mkM=(id,gid)=>{const mk=sv2('mask',{id,maskUnits:'userSpaceOnUse',x:a[0],y:a[1],width:b[0]-a[0],height:b[1]-a[1]});mk.appendChild(sv2('rect',{x:a[0],y:a[1],width:b[0]-a[0],height:b[1]-a[1],fill:'url(#'+gid+')'}));df.appendChild(mk)};
-  mkM('caMH','caGH');mkM('caMV','caGV');
-  g.querySelectorAll('.caF').forEach(f=>{const lb=[...f.querySelectorAll('text')],o=sv2('g',{mask:'url(#caMH)'}),i=sv2('g',{mask:'url(#caMV)'});o.appendChild(i);[...f.childNodes].forEach(c=>{if(c.tagName!='text')i.appendChild(c)});f.insertBefore(o,f.firstChild);lb.forEach(t=>f.appendChild(t))})}
  /* 「寒気」の文字が画面の端で切れないように、内側へ寄せる */
  try{const vb=(sv.getAttribute('viewBox')||'').split(' ').map(Number);if(vb.length==4)g.querySelectorAll('text.cat').forEach(t=>{const x=+t.getAttribute('x'),w=px(110)/2,lo=vb[0]+w+px(6),hi=vb[0]+vb[2]-w-px(6),nx=Math.max(lo,Math.min(hi,x));if(nx!==x){t.setAttribute('x',nx);t.querySelectorAll('tspan[x]').forEach(s=>s.setAttribute('x',nx))}})}catch(e){}
  notes.push('❄️ '+(ja?'上空の寒気：色が濃いほど冷たい（紺＝雪の目安）':'Cold air aloft: darker = colder (navy = snow likely)')+' <b id="caT">'+caLabel(CA.f%nF)+'</b>'+(d.fake?(ja?'（見本）':' (sample)'):''));
@@ -2922,10 +2933,10 @@ function note(){const pl=places(),b=pl.list.find(c=>pl.bk=='base'?c.k=='base':c.
 /* オープニング：沖縄の海から宇宙へ上がる動画（Museで作成・約4秒・音なし）。最後の地球の大きさに合わせて重ね、終わったら本物の地球儀に切り替える。
    押すと飛ばせる。動画が読めない時（電波なしで一度も開いていない等）は、すぐ地球儀を出す */
 let introDone=false;
-async function intro(b){const v=$('eVid');if(!v||still)return false;
+async function intro(b){const v=$('eVid');if(!v||still||window.OKLITE)return false;
  const w=parseFloat(cv.style.width)||340;v.style.width=v.style.height=(w*.887)+'px';
  let url=null;try{const r=await Promise.race([fetch('earth-intro.mp4'),new Promise((_,j)=>setTimeout(j,3000))]);if(!r||!r.ok)throw 0;url=URL.createObjectURL(await r.blob())}catch(e){return false}
- return new Promise(res=>{let fin=false;const end=()=>{if(fin)return;fin=true;cv.style.opacity=1;v.style.opacity=0;setTimeout(()=>{v.hidden=true;v.removeAttribute('src');try{URL.revokeObjectURL(url)}catch(_){}},700);res(true)};
+ return new Promise(res=>{let fin=false;const end=()=>{if(fin)return;fin=true;cv.style.opacity=1;v.style.opacity=0;setTimeout(()=>{v.hidden=true;v.removeAttribute('src');try{v.load()}catch(_){}try{URL.revokeObjectURL(url)}catch(_){}},700);res(true)};
   v.onended=end;v.onerror=end;v.onclick=end;setTimeout(end,7000);v.src=url;v.hidden=false;v.style.opacity=1;cv.style.opacity=0;
   const p=v.play();if(p&&p.catch)p.catch(()=>end())})}
 async function start(){size();const b=base().c;E.phi=clampPhi(b.la);
@@ -2955,12 +2966,12 @@ E.bkey=base().k+(S.me&&S.me.pref||S.pref);
  var sk=o.querySelector('.opSk');if(en){sk.textContent='Tap to skip';o.setAttribute('aria-label','MIRATERIA x Shi-chan Typhoon Track Map')}
  var seen=false;try{seen=sessionStorage.getItem('oktOp')==='1';sessionStorage.setItem('oktOp','1')}catch(e){}
  if(seen){o.hidden=true;return}
- var done=false;function close(){if(done)return;done=true;o.classList.add('out');setTimeout(function(){o.hidden=true},520)}
+ var done=false;function close(){if(done)return;done=true;o.classList.add('out');setTimeout(function(){o.hidden=true;try{v.onerror=v.onended=null;v.pause();var u=v.src;v.removeAttribute('src');v.load();if(u)URL.revokeObjectURL(u);im.removeAttribute('src')}catch(e){}},520)}
  o.addEventListener('click',close);
  /* v4.17.0: しーちゃんが浜辺で手を振る → 空へ上がって宇宙の地球へ（Museで作成・約5秒・音なし）→ 台風進路マップの絵 → 閉じる。動画が読めない時は今までどおり絵だけ */
  var im=document.getElementById('opImg'),v=document.getElementById('opVid'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches,shown=false;
  function showImg(){if(shown||done)return;shown=true;v.style.opacity=0;im.style.opacity=1;setTimeout(close,2200)}
- if(rm||!window.fetch){setTimeout(close,2600);return}
+ if(rm||!window.fetch||window.OKLITE){setTimeout(close,2600);return}
  im.style.opacity=0;var t=setTimeout(showImg,1500);
  Promise.race([fetch('op-intro.mp4'),new Promise(function(_,j){setTimeout(j,1400)})]).then(function(r){if(!r||!r.ok)throw 0;return r.blob()}).then(function(b){
   if(shown||done)return;clearTimeout(t);v.src=URL.createObjectURL(b);v.onended=showImg;v.onerror=showImg;setTimeout(showImg,7500);
